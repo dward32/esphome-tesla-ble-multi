@@ -1,0 +1,69 @@
+name: Temporary implement door unlatch controls
+on:
+  push:
+    branches: [feature/individual-door-unlatch]
+    paths: [.github/workflows/temporary-door-unlatch.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/individual-door-unlatch
+      - name: Apply component changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('components/tesla_ble_vehicle')
+          h, cpp, py = (root / n for n in ('tesla_ble_vehicle.h', 'tesla_ble_vehicle.cpp', '__init__.py'))
+          def replace_once(text, old, new):
+              if text.count(old) != 1:
+                  raise RuntimeError(f'Expected exactly one match: {old!r}')
+              return text.replace(old, new, 1)
+          doors = [('front_passenger', 'FrontPassenger', 'frontPassengerDoor', 'Front Passenger'), ('rear_driver', 'RearDriver', 'rearDriverDoor', 'Rear Driver'), ('rear_passenger', 'RearPassenger', 'rearPassengerDoor', 'Rear Passenger')]
+          header = h.read_text()
+          marker = '    void unlatch_driver_door();\n'
+          header = replace_once(header, marker, marker + ''.join(f'    void unlatch_{snake}_door();\n' for snake, _, _, _ in doors))
+          marker = 'DEFINE_TESLA_BUTTON(TeslaUnlatchDriverDoorButton, unlatch_driver_door)\n'
+          header = replace_once(header, marker, marker + ''.join(f'DEFINE_TESLA_BUTTON(TeslaUnlatch{camel}DoorButton, unlatch_{snake}_door)\n' for snake, camel, _, _ in doors))
+          source = cpp.read_text()
+          marker = '// =============================================================================\n// HVAC controls (Infotainment)\n'
+          functions = ''
+          for snake, _, field, display in doors:
+              functions += (f'void TeslaBLEVehicle::unlatch_{snake}_door() {{\n'
+                  f'  ESP_LOGI(TAG, "Unlatch {display.lower()} door requested");\n'
+                  f'  send_command_with_tracking(\n'
+                  f'      UniversalMessage_Domain_DOMAIN_VEHICLE_SECURITY, "Unlatch {display} Door",\n'
+                  f'      [](TeslaBLE::Client *client, uint8_t *buff, size_t *len) {{\n'
+                  f'        VCSEC_ClosureMoveRequest request = VCSEC_ClosureMoveRequest_init_zero;\n'
+                  f'        request.{field} = VCSEC_ClosureMoveType_E_CLOSURE_MOVE_TYPE_OPEN;\n'
+                  f'        return client->build_vcsec_closure_message(&request, buff, len);\n'
+                  f'      }});\n'
+                  f'}}\n\n')
+          source = replace_once(source, marker, functions + marker)
+          python = py.read_text()
+          marker = 'TeslaUnlatchDriverDoorButton = tesla_ble_vehicle_ns.class_("TeslaUnlatchDriverDoorButton", button.Button)\n'
+          python = replace_once(python, marker, marker + ''.join(f'TeslaUnlatch{camel}DoorButton = tesla_ble_vehicle_ns.class_("TeslaUnlatch{camel}DoorButton", button.Button)\n' for _, camel, _, _ in doors))
+          marker = '    {"id": "unlatch_driver_door", "name": "Unlatch Driver Door", "class": TeslaUnlatchDriverDoorButton, "setter": None, "icon": "mdi:car-door", "disabled_by_default": True},\n'
+          python = replace_once(python, marker, marker + ''.join(f'    {{"id": "unlatch_{snake}_door", "name": "Unlatch {display} Door", "class": TeslaUnlatch{camel}DoorButton, "setter": None, "icon": "mdi:car-door", "disabled_by_default": True}},\n' for snake, camel, _, display in doors))
+          compile(python, str(py), 'exec')
+          h.write_text(header)
+          cpp.write_text(source)
+          py.write_text(python)
+          PY
+          git diff --check
+      - name: Commit changes and remove temporary workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm .github/workflows/temporary-door-unlatch.yml
+          git add components/tesla_ble_vehicle/tesla_ble_vehicle.h components/tesla_ble_vehicle/tesla_ble_vehicle.cpp components/tesla_ble_vehicle/__init__.py
+          git commit -m 'Add individual Tesla door unlatch buttons'
+          git push origin HEAD:feature/individual-door-unlatch
