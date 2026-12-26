@@ -1956,6 +1956,39 @@ void TeslaBLEVehicle::unlatch_driver_door() {
       });
 }
 
+void TeslaBLEVehicle::unlatch_front_passenger_door() {
+  ESP_LOGI(TAG, "Unlatch front passenger door requested");
+  send_command_with_tracking(
+      UniversalMessage_Domain_DOMAIN_VEHICLE_SECURITY, "Unlatch Front Passenger Door",
+      [](TeslaBLE::Client *client, uint8_t *buff, size_t *len) {
+        VCSEC_ClosureMoveRequest request = VCSEC_ClosureMoveRequest_init_zero;
+        request.frontPassengerDoor = VCSEC_ClosureMoveType_E_CLOSURE_MOVE_TYPE_OPEN;
+        return client->build_vcsec_closure_message(&request, buff, len);
+      });
+}
+
+void TeslaBLEVehicle::unlatch_rear_driver_door() {
+  ESP_LOGI(TAG, "Unlatch rear driver door requested");
+  send_command_with_tracking(
+      UniversalMessage_Domain_DOMAIN_VEHICLE_SECURITY, "Unlatch Rear Driver Door",
+      [](TeslaBLE::Client *client, uint8_t *buff, size_t *len) {
+        VCSEC_ClosureMoveRequest request = VCSEC_ClosureMoveRequest_init_zero;
+        request.rearDriverDoor = VCSEC_ClosureMoveType_E_CLOSURE_MOVE_TYPE_OPEN;
+        return client->build_vcsec_closure_message(&request, buff, len);
+      });
+}
+
+void TeslaBLEVehicle::unlatch_rear_passenger_door() {
+  ESP_LOGI(TAG, "Unlatch rear passenger door requested");
+  send_command_with_tracking(
+      UniversalMessage_Domain_DOMAIN_VEHICLE_SECURITY, "Unlatch Rear Passenger Door",
+      [](TeslaBLE::Client *client, uint8_t *buff, size_t *len) {
+        VCSEC_ClosureMoveRequest request = VCSEC_ClosureMoveRequest_init_zero;
+        request.rearPassengerDoor = VCSEC_ClosureMoveType_E_CLOSURE_MOVE_TYPE_OPEN;
+        return client->build_vcsec_closure_message(&request, buff, len);
+      });
+}
+
 // =============================================================================
 // HVAC controls (Infotainment)
 // =============================================================================

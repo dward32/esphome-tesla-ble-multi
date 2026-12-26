@@ -167,6 +167,9 @@ public:
     void close_charge_port();
     void unlock_charge_port();
     void unlatch_driver_door();
+    void unlatch_front_passenger_door();
+    void unlatch_rear_driver_door();
+    void unlatch_rear_passenger_door();
     
     // HVAC controls (Infotainment)
     void set_climate_on(bool enable);
@@ -655,6 +658,9 @@ DEFINE_TESLA_BUTTON(TeslaForceUpdateButton, force_update)
 DEFINE_TESLA_BUTTON(TeslaFlashLightsButton, flash_lights)
 DEFINE_TESLA_BUTTON(TeslaHonkHornButton, honk_horn)
 DEFINE_TESLA_BUTTON(TeslaUnlatchDriverDoorButton, unlatch_driver_door)
+DEFINE_TESLA_BUTTON(TeslaUnlatchFrontPassengerDoorButton, unlatch_front_passenger_door)
+DEFINE_TESLA_BUTTON(TeslaUnlatchRearDriverDoorButton, unlatch_rear_driver_door)
+DEFINE_TESLA_BUTTON(TeslaUnlatchRearPassengerDoorButton, unlatch_rear_passenger_door)
 DEFINE_TESLA_BUTTON(TeslaReleaseChargeCableButton, unlock_charge_port)
 DEFINE_TESLA_BUTTON(TeslaMediaNextTrackButton, media_next_track)
 DEFINE_TESLA_BUTTON(TeslaMediaPreviousTrackButton, media_previous_track)

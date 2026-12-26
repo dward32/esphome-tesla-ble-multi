@@ -48,6 +48,9 @@ TeslaForceUpdateButton = tesla_ble_vehicle_ns.class_("TeslaForceUpdateButton", b
 TeslaFlashLightsButton = tesla_ble_vehicle_ns.class_("TeslaFlashLightsButton", button.Button)
 TeslaHonkHornButton = tesla_ble_vehicle_ns.class_("TeslaHonkHornButton", button.Button)
 TeslaUnlatchDriverDoorButton = tesla_ble_vehicle_ns.class_("TeslaUnlatchDriverDoorButton", button.Button)
+TeslaUnlatchFrontPassengerDoorButton = tesla_ble_vehicle_ns.class_("TeslaUnlatchFrontPassengerDoorButton", button.Button)
+TeslaUnlatchRearDriverDoorButton = tesla_ble_vehicle_ns.class_("TeslaUnlatchRearDriverDoorButton", button.Button)
+TeslaUnlatchRearPassengerDoorButton = tesla_ble_vehicle_ns.class_("TeslaUnlatchRearPassengerDoorButton", button.Button)
 TeslaReleaseChargeCableButton = tesla_ble_vehicle_ns.class_("TeslaReleaseChargeCableButton", button.Button)
 TeslaMediaNextTrackButton = tesla_ble_vehicle_ns.class_("TeslaMediaNextTrackButton", button.Button)
 TeslaMediaPreviousTrackButton = tesla_ble_vehicle_ns.class_("TeslaMediaPreviousTrackButton", button.Button)
@@ -303,6 +306,9 @@ BUTTONS = [
     {"id": "find_car", "name": "Find Car", "class": TeslaFindCarButton, "setter": None, "icon": "mdi:car-search", "entity_category": "diagnostic"},
     # Unique actions (not part of combined entities)
     {"id": "unlatch_driver_door", "name": "Unlatch Driver Door", "class": TeslaUnlatchDriverDoorButton, "setter": None, "icon": "mdi:car-door", "disabled_by_default": True},
+    {"id": "unlatch_front_passenger_door", "name": "Unlatch Front Passenger Door", "class": TeslaUnlatchFrontPassengerDoorButton, "setter": None, "icon": "mdi:car-door", "disabled_by_default": True},
+    {"id": "unlatch_rear_driver_door", "name": "Unlatch Rear Driver Door", "class": TeslaUnlatchRearDriverDoorButton, "setter": None, "icon": "mdi:car-door", "disabled_by_default": True},
+    {"id": "unlatch_rear_passenger_door", "name": "Unlatch Rear Passenger Door", "class": TeslaUnlatchRearPassengerDoorButton, "setter": None, "icon": "mdi:car-door", "disabled_by_default": True},
     {"id": "release_charge_cable", "name": "Release Charge Cable", "class": TeslaReleaseChargeCableButton, "setter": None, "icon": "mdi:ev-plug-tesla"},
     # Vehicle controls
     {"id": "flash_lights", "name": "Flash Lights", "class": TeslaFlashLightsButton, "setter": None, "icon": "mdi:car-light-high"},
